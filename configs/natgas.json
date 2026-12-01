@@ -1,0 +1,14 @@
+{
+  "name": "NATGAS Binance / XYZ",
+  "quantity": "100",
+  "legs": [
+    {"exchange": "binance", "symbol": "NATGASUSDT", "fee_rate": null},
+    {"exchange": "hyperliquid", "symbol": "xyz:NATGAS", "fee_rate": null}
+  ],
+  "basis_risk_budget_quote": null,
+  "max_data_age_ms": 30000,
+  "max_book_skew_ms": 5000,
+  "exit_buffer_ms": 120000,
+  "horizon_hours": 8,
+  "qualification": "unverified"
+}
