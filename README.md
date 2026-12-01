@@ -212,3 +212,7 @@ python3 -m funding_arbi.deribit_trade cancel --network mainnet --order-id YOUR_O
 ## Binance 现货卖出工具
 
 运行 `python3 -m funding_arbi.binance_spot_sell` 只读预览按 ask1 卖出为 USDT 的清单。用户自行加 `--submit --batch 唯一编号` 才会提交真实 LIMIT_MAKER 卖单；支持 `--status --batch 编号` 查询，详情见 [使用文档](docs/binance-spot-sell.md)。
+
+## Windows Server 部署
+
+提供 UTF-8 滚动日志入口和开机计划任务脚本，异常退出后自动重启，只启动只读现货监控。参见 [Windows 部署步骤](docs/windows-deployment.md)。
