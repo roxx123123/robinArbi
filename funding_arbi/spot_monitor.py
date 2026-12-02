@@ -177,7 +177,8 @@ def alert_messages(event):
         parts = list(presentation.chunks(body, 1800-len(header)-60))
         for part_index,part in enumerate(parts,1):
             suffix = ' · 续 {}/{}'.format(part_index,len(parts)) if len(parts)>1 else ''
-            yield header+suffix+'\n━━━━━━━━━━━━━━━━\n'+part
+            footer = '\n\n～～～～ 本次通知结束 ～～～～' if index == 3 and part_index == len(parts) else ''
+            yield header+suffix+'\n━━━━━━━━━━━━━━━━\n'+part+footer
 
 
 def telegram_html(part, first=True):
