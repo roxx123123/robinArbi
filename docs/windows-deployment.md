@@ -45,7 +45,7 @@ ExecutionPolicy 参数仅作用于此进程，不永久更改系统策略。脚�
 ```powershell
 Get-ScheduledTask -TaskName 'RobinArbi-Monitor' | Select-Object TaskName,State
 Get-ScheduledTaskInfo -TaskName 'RobinArbi-Monitor'
-Get-Content .\data\logs\monitor.log -Tail 60 -Wait
+Get-Content .\data\logs\monitor.log -Encoding UTF8 -Tail 60 -Wait
 Get-Item .\data\spot_monitor_report.json | Select-Object LastWriteTime,Length
 ```
 
@@ -75,6 +75,6 @@ Unregister-ScheduledTask -TaskName 'RobinArbi-Monitor' -Confirm:$false
 
 ## 验证范围
 
-新增服务器入口测试覆盖工作目录、中文日志、异常脱敏和重复进程阻止。GitHub Actions 配置 Windows/Linux × Python 3.9/3.12 测试矩阵，并检查 PowerShell 脚本语法。Mac 本地 183 项测试通过；尚未在用户的 Windows Server 实机安装或验证开机恢复，不把 CI 配置视为已通过实机验收。
+新增服务器入口测试覆盖工作目录、中文日志、异常脱敏和重复进程阻止。GitHub Actions 配置 Windows/Linux × Python 3.9/3.12 测试矩阵，并检查 PowerShell 脚本语法。Mac 本地与 Windows Server 2016（Python 3.9.13）实机均通过 183 项测试。2026-12-02 已在服务器 C:\apps\robinArbi 完成部署、账户查询和计划任务启动验证；未重启服务器测试开机恢复。Windows PowerShell 5.1 读取 UTF-8 日志或 JSON 时需显式指定 `-Encoding UTF8`，否则中文可能乱码，JSON 解析也可能失败。
 
 任务参数依据：[Microsoft New-ScheduledTaskSettingsSet](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasksettingsset)。
