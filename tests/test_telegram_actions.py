@@ -73,3 +73,12 @@ class ActionTests(unittest.TestCase):
         for text in ('/buy binance ETH/USDT:USDT 1 bid1','/sell binance ETH/USDT all ask1','/buy binance ETH/USDT 1 NaN'):
             with self.assertRaises(ValueError):a.parse(text)
         self.assertEqual(a.parse('/transfer bybit okx USDT 10 ARBI')['chain'],'arbitrum')
+
+    def test_recovery_only_unblocks_pre_write_checks(self):
+        rid=self.draft()
+        self.db.execute("update manual_actions set state='CHECKING' where id=?",(rid,));self.db.commit()
+        a.recover_checks(self.db)
+        self.assertEqual(self.db.execute('select state from manual_actions').fetchone()[0],'BLOCKED')
+        self.db.execute("update manual_actions set state='SUBMITTING' where id=?",(rid,));self.db.commit()
+        a.recover_checks(self.db)
+        self.assertEqual(self.db.execute('select state from manual_actions').fetchone()[0],'SUBMITTING')

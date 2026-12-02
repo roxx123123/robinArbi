@@ -161,6 +161,8 @@ def main():
         if args.actions:
             from .action_backend import Backend
             backend=Backend()
+            from .telegram_actions import recover_checks
+            recover_checks(db)
         print('Telegram 手动操作接收已启动；执行开关由本地策略控制。' if backend else 'Telegram 只读预检接收已启动；不执行资金操作。',flush=True)
         while True:
             process(db,token,chat_id,user_id,backend)

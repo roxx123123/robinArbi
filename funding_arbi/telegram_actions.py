@@ -51,6 +51,13 @@ def initialize(db):
     db.commit()
 
 
+def recover_checks(db):
+    initialize(db)
+    # A write is only possible after the separate durable SUBMITTING transition.
+    with db:
+        db.execute("UPDATE manual_actions SET state='BLOCKED',result='复查中断，请重新预览' WHERE state='CHECKING'")
+
+
 def digest(p):
     return hashlib.sha256(json.dumps(p,sort_keys=True).encode()).hexdigest()
 
