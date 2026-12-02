@@ -16,6 +16,7 @@ def load_local_env(path=None):
     if not path.exists(): return
     allowed = {v.upper()+suffix for v in CREDENTIAL_VENUES
                for suffix in ('_API_KEY','_API_SECRET','_API_PASSPHRASE')}
+    allowed.add('HYPERLIQUID_WALLET_ADDRESS')
     allowed.update(('TELEGRAM_BOT_TOKEN','TELEGRAM_CHAT_ID','TELEGRAM_OPERATOR_USER_ID','JUPITER_API_KEY',
                     'WALLET_EVM_PRIVATE_KEY','WALLET_SOLANA_PRIVATE_KEY'))
     allowed.update('DERIBIT_'+network+suffix for network in ('MAINNET','TESTNET')

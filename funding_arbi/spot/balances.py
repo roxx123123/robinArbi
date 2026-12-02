@@ -31,6 +31,8 @@ class BalanceError(Exception):
 
 
 def configured(venue):
+    if venue == 'hyperliquid' and os.environ.get('HYPERLIQUID_WALLET_ADDRESS'):
+        return True
     return any(os.environ.get(venue.upper()+suffix) for suffix in
                ('_API_KEY','_API_SECRET','_API_PASSPHRASE'))
 
@@ -125,6 +127,9 @@ def parse(venue, payload):
 
 
 def fetch(venue):
+    if venue == 'hyperliquid':
+        from .hyperliquid_account import fetch as fetch_hyperliquid
+        return fetch_hyperliquid()
     result=dict(venue=venue,scope=SCOPES.get(venue,'未适配'),status='error',rows=[],error=None)
     try:
         if venue not in ENDPOINTS: raise BalanceError('账户余额接口尚未适配')
@@ -152,6 +157,8 @@ def value_accounts(accounts, markets, now, config):
         if row['quote'] == 'USDT' and row['kind'] == 'book_top' and fresh(row,now,config):
             prices[(row['venue'],row['base'])] = D(row['bid'])
     for account in accounts:
+        if account['venue'] == 'hyperliquid':
+            continue
         total, priced, missing = D(0), 0, set()
         if account['status'] != 'ok':
             account['valuation'] = dict(usdt=None,unpriced=[],has_debt=False)

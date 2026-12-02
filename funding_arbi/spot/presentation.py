@@ -213,19 +213,31 @@ def render(groups, at_utc, title='5分钟汇总', coverage=None, diagnostics=Non
     urgent = title.startswith('机会即时')
     lines = [('⚡ 机会提醒' if urgent else '📊 现货套利')+' · '+stamp]
     if assets is not None:
-        lines.append('\n账户资产汇总 · USDT')
+        multi_currency = any(a.get('valuation', {}).get('currency') == 'USDC' for a in assets)
+        lines.append('\n账户资产汇总 · '+('按币种汇总' if multi_currency else 'USDT'))
+        usdc_total, usdc_valued = D(0), False
         asset_rows, total, valued, errors = [], D(0), False, []
         for account in assets:
-            value = account.get('valuation', {}).get('usdt')
+            valuation = account.get('valuation', {})
+            if account['status'] == 'ok' and valuation.get('currency') == 'USDC':
+                value = valuation.get('value')
+                if value is not None:
+                    usdc_total += D(value)
+                    usdc_valued = True
+                asset_rows.append([account['venue'],format(D(value),'.2f')+' USDC' if value is not None else '—'])
+                continue
+            value = valuation.get('usdt')
             if account['status'] != 'ok':
                 value = None
                 errors.append(account['venue']+'：'+account['error'])
             if value is not None:
                 total += D(value)
                 valued = True
-            asset_rows.append([account['venue'],format(D(value),'.2f') if value is not None else '—'])
+            asset_rows.append([account['venue'],format(D(value),'.2f')+(' USDT' if multi_currency else '') if value is not None else '—'])
         if assets:
-            asset_rows.append(['总计',format(total,'.2f') if valued else '—'])
+            asset_rows.append(['总计 USDT' if multi_currency else '总计',format(total,'.2f') if valued else '—'])
+            if usdc_valued:
+                asset_rows.append(['总计 USDC',format(usdc_total,'.2f')])
             lines.append(table(['交易所','账户价值'],asset_rows))
             lines.append('已接入持仓按行情估值，未扣负债。')
             lines.extend(errors)

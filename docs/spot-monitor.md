@@ -326,3 +326,13 @@ MEXC 已从默认扫描名单移除，剩余 16 个场所。旧自定义配置�
 单部分过长会独立续发，续页保留类别图标、编号、报告时间和续页号，不把不同部分拼在一起。消息间隔保持 1.1 秒。三部分全部成功后才将事件标记为已发送；中途失败仍按原有整事件重试机制，可能重复已成功的部分。终端继续展示完整报告。此次用模拟发送验证顺序、分段、转义与重试状态，未额外向真实 Telegram 推送测试消息。
 
 Token 标题统一使用“◆ 序号. 简称 · 链”（例如“◆ 3. DIN · BSC”）并加粗。“候选路径”和“未入选原因”保留加粗，但不添加表情符号。
+
+## Hyperliquid 账户接入
+
+在 `.env` 设置 `HYPERLIQUID_WALLET_ADDRESS` 为持有资产的主账户地址。只读 `/info` 查询无需私钥；API agent 地址不能替代主账户地址，服务器不需要复制 `HYPERLIQUID_API_SECRET`。
+
+支持 unifiedAccount 的统一持仓及 standard/disabled 的现货持仓；标准模式不包含独立永续账户。其他模式暂报未支持，不返回虚假的零资产。通过 userAbstraction 识别模式，统一模式不叠加 clearinghouseState，避免重复计价。范围是 HyperCore 持仓市值，不包括 Vault、质押、HyperEVM、借贷负债及另行计算的未实现盈亏，不宣称是整个钱包净资产。
+
+原生 USDC（token index 0）按 USDC 计值；其他持仓按 token index 关联同所 USDC 交易对，使用新鲜买一价估值，无法估值的不计入。资产表分别汇总 USDT 与 USDC，不假设两者 1:1。资产查询不改变现货套利的链身份核验或交易执行能力。
+
+接口依据：[Hyperliquid Info](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)、[账户模式](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/account-abstraction-modes)。
