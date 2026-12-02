@@ -114,6 +114,7 @@ def process(db, token, chat_id, user_id, backend=None):
             with db:
                 db.execute("UPDATE tg_transfer_inbox SET state='reply',reply=? WHERE update_id=?",(reply,uid))
         parts=list(chunks(reply,1800))
+        if parts: parts[-1]+='\n\n～～～～ 本次通知结束 ～～～～'
         for index in range(sent,len(parts)):
             telegram(token,'sendMessage',{'chat_id':chat_id,'text':parts[index]})
             with db:

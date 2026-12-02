@@ -61,3 +61,29 @@ class BackendTests(unittest.TestCase):
             b.armed='trade'
             with self.assertRaises(ActionError):h.fetch('https://api.hyperliquid.xyz/exchange','POST',body=json.dumps({'action':{'type':'approveBuilderFee'}}))
             with self.assertRaises(ActionError):h.fetch('https://api.hyperliquid.xyz/exchange','POST',body=json.dumps({'action':{'type':'order','builder':{'f':0}}}))
+
+    def test_transfer_rechecks_full_identity_address_and_fee(self):
+        b=Backend();src,dst=Mock(),Mock();b.clients={'bybit':src,'okx':dst}
+        contract='0x'+'1'*40;address='0x'+'2'*40
+        route=dict(source='bybit',destination='okx',asset='USDT',chain='arbitrum',
+                   contract=contract,address=address,tag=None,max_fee='0.3',
+                   source_network='ARBONE',destination_network='ARBONE',
+                   whitelist_verified=True,travel_rule_verified=True)
+        cfg=dict(DEFAULT_POLICY,routes=[route])
+        n=dict(network='ARBI',chain='arbitrum',contract=contract,identity=contract,
+               denomination='1',withdraw=True,deposit=True,withdraw_fee='0.1',
+               fee_rate='0',withdraw_min='1',deposit_min='1')
+        src.fetch_currencies.return_value={'USDT':{'networks':{'ARBONE':{'id':'ARBI'}}}}
+        src.fetch_balance.return_value={'free':{'USDT':'100'}}
+        dst.fetch_deposit_address.return_value={'address':address,'tag':None,'network':'ARBONE'}
+        intent=parse('/transfer bybit okx USDT 10 arbitrum')
+        with patch('funding_arbi.action_backend.networks.fetch',return_value={'USDT':{'networks':[n]}}):
+            plan=b.preview(intent,cfg)
+            self.assertEqual(plan['net_arrival_lower'],'9.9')
+            self.assertEqual(plan['params']['accountType'],'FUND')
+            dst.fetch_deposit_address.return_value['address']='0x'+'3'*40
+            with self.assertRaises(ActionError):b.validate(intent,plan,cfg)
+            src.withdraw.assert_not_called()
+        bad=dict(n,contract='0x'+'4'*40,identity='0x'+'4'*40)
+        with patch('funding_arbi.action_backend.networks.fetch',side_effect=[{'USDT':{'networks':[n]}},{'USDT':{'networks':[bad]}}]):
+            with self.assertRaises(ActionError):b.preview(intent,cfg)
