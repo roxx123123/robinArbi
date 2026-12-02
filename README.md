@@ -216,3 +216,7 @@ python3 -m funding_arbi.deribit_trade cancel --network mainnet --order-id YOUR_O
 ## Windows Server 部署
 
 提供 UTF-8 滚动日志入口和开机计划任务脚本，异常退出后自动重启，只启动只读现货监控。参见 [Windows 部署步骤](docs/windows-deployment.md)。
+
+## Telegram 手动执行 V2
+
+现货买卖、USDT 跨所提现的预览/确认/查状态流程已加入，默认 `live=false`；不会因启动接收器自动交易。支持平台、地址白名单、额度、未知结果处理和 Windows 独立任务见 [Telegram 执行文档](docs/telegram-actions-v2.md)。

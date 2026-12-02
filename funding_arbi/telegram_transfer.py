@@ -68,7 +68,10 @@ def enqueue(db, updates):
         db.execute("UPDATE tg_transfer_meta SET value=? WHERE key='offset'",(str(offset),))
 
 
-def handle(db, update, chat_id, user_id, now):
+def handle(db, update, chat_id, user_id, now, backend=None):
+    if backend is not None:
+        from .telegram_actions import handle as handle_action
+        return handle_action(db,update,chat_id,user_id,now,backend)
     m=authorize_message(update,allowed_chat_id=chat_id,allowed_user_id=user_id,now=now)
     text=m.get('text','')
     if text in ('/start','/help'): return HELP
@@ -94,7 +97,7 @@ def handle(db, update, chat_id, user_id, now):
     return render_preview(request['id'],result)
 
 
-def process(db, token, chat_id, user_id):
+def process(db, token, chat_id, user_id, backend=None):
     pending=db.execute("SELECT update_id,payload,state,reply,sent_parts FROM tg_transfer_inbox WHERE state IN ('pending','reply') ORDER BY update_id").fetchall()
     for uid,payload,state,reply,sent in pending:
         update=json.loads(payload);m=update.get('message') or {}
@@ -105,7 +108,7 @@ def process(db, token, chat_id, user_id):
             continue
         if state=='pending':
             try:
-                reply=handle(db,update,chat_id,user_id,int(time.time()))
+                reply=handle(db,update,chat_id,user_id,int(time.time()),backend)
             except ValueError as exc:
                 reply='指令未受理：'+str(exc)
             with db:
@@ -122,6 +125,7 @@ def process(db, token, chat_id, user_id):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db',default='data/transfer_requests.sqlite3')
+    parser.add_argument('--actions',action='store_true',help='enable manual action planning; live writes also require local policy live=true')
     parser.add_argument('--once',action='store_true',help='receive one batch and exit')
     parser.add_argument('--preview',help='run a live read-only preflight locally, without Telegram')
     args=parser.parse_args()
@@ -153,14 +157,18 @@ def main():
     db=sqlite3.connect(args.db);db.execute('PRAGMA journal_mode=WAL')
     try:
         initialize(db,me['id'])
-        print('Telegram 只读预检接收已启动；不执行资金操作。',flush=True)
+        backend=None
+        if args.actions:
+            from .action_backend import Backend
+            backend=Backend()
+        print('Telegram 手动操作接收已启动；执行开关由本地策略控制。' if backend else 'Telegram 只读预检接收已启动；不执行资金操作。',flush=True)
         while True:
-            process(db,token,chat_id,user_id)
+            process(db,token,chat_id,user_id,backend)
             offset=int(db.execute("SELECT value FROM tg_transfer_meta WHERE key='offset'").fetchone()[0])
             updates=telegram(token,'getUpdates',{'offset':offset,'timeout':0 if args.once else 25,
                                                 'allowed_updates':['message'],'limit':100})
             enqueue(db,updates)
-            process(db,token,chat_id,user_id)
+            process(db,token,chat_id,user_id,backend)
             if args.once: break
     except KeyboardInterrupt:
         print('已停止 Telegram 预检接收。')

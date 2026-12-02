@@ -28,18 +28,25 @@ class LogStream:
 
 
 def main():
+    worker = spot_monitor
+    name = 'monitor'
+    if '--command-worker' in sys.argv:
+        from . import telegram_transfer
+        sys.argv.remove('--command-worker')
+        if '--actions' not in sys.argv: sys.argv.append('--actions')
+        worker, name = telegram_transfer, 'commands'
     root = Path(__file__).resolve().parent.parent
     os.chdir(root)
     log_dir = root / 'data' / 'logs'
     log_dir.mkdir(parents=True, exist_ok=True)
     # Lock before opening rotating logs, including when the database path differs.
-    with (log_dir / 'server.lock').open('a+b') as lock:
+    with (log_dir / (name+'.lock')).open('a+b') as lock:
         try:
             spot_monitor.lock_database(lock)
         except OSError:
             print('Another server instance holds the log lock.', file=sys.stderr)
             return 2
-        handler = RotatingFileHandler(log_dir / 'monitor.log', maxBytes=5*1024*1024,
+        handler = RotatingFileHandler(log_dir / (name+'.log'), maxBytes=5*1024*1024,
                                       backupCount=5, encoding='utf-8')
         handler.setFormatter(logging.Formatter('%(asctime)s %(message)s'))
         logger = logging.getLogger('funding_arbi.server')
@@ -48,9 +55,9 @@ def main():
         logger.addHandler(handler)
         stream = LogStream(logger)
         try:
-            logger.info('Read-only monitor starting; pid=%s', os.getpid())
+            logger.info('%s worker starting; pid=%s', name, os.getpid())
             with contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
-                spot_monitor.main()
+                worker.main()
             return 0
         except Exception as exc:
             # Exception URLs or payloads may contain credentials: log only the type.

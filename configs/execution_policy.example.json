@@ -1,0 +1,7 @@
+{
+  "live": false,
+  "max_order_quote": "100",
+  "max_transfer_usdt": "100",
+  "daily_limit": "500",
+  "routes": []
+}

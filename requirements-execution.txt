@@ -1,0 +1,2 @@
+# Optional manual execution worker; Python >= 3.10. Monitor remains stdlib-only.
+ccxt==4.5.95

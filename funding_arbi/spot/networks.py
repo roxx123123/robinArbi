@@ -13,7 +13,7 @@ from . import sources
 ALIASES = {
     'ethereum': ('ETH', 'ERC20', 'ETHEREUM'),
     'bsc': ('BSC', 'BEP20', 'BEP20(BSC)', 'BNBSMARTCHAIN'),
-    'arbitrum': ('ARBITRUM', 'ARB', 'ARBITRUMONE', 'ARBITRUM ONE', 'ARBITRUM ONE(ARB)'),
+    'arbitrum': ('ARBITRUM', 'ARBI', 'ARB', 'ARBITRUMONE', 'ARBITRUM ONE', 'ARBITRUM ONE(ARB)'),
     'base': ('BASE',), 'optimism': ('OP', 'OPTIMISM'),
     'polygon': ('MATIC', 'POLYGON', 'POLYGONPOS'),
     'solana': ('SOL', 'SOLANA'), 'tron': ('TRX', 'TRC20', 'TRON'),
